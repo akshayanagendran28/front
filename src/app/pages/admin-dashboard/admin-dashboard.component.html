@@ -1,0 +1,253 @@
+<div class="topbar">
+  <div>
+    <h1>👨‍💼 Admin Dashboard</h1>
+    <p class="welcome">Manage worklogs, quotations, invoices & team</p>
+  </div>
+  <div class="topbar-actions">
+    <button class="quote-btn" (click)="openQuotation()">✨ Generate Quotation</button>
+    <button class="quote-btn" style="background: #16a34a" (click)="openInvoice()">🧾 Create Invoice</button>
+    <button class="export-btn" (click)="exportCSV()">📊 Export CSV</button>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ✅ FIX: Use errorMessage() NOT errorMessage -->
+  @if (errorMessage()) {
+    <div class="alert-error">⚠️ {{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert-success">✅ {{ successMessage() }}</div>
+  }
+
+  <div class="quick-actions">
+    <div class="action-card quotation-action">
+      <div class="action-icon">✨</div>
+      <div class="action-content">
+        <strong>Generate Quotation</strong>
+        <small>Create AI-powered professional quotations</small>
+      </div>
+      <button class="action-btn" (click)="openQuotation()">Open →</button>
+    </div>
+
+    <div class="action-card invoice-action">
+      <div class="action-icon">🧾</div>
+      <div class="action-content">
+        <strong>Create Invoice</strong>
+        <small>Generate invoices with payment tracking</small>
+      </div>
+      <button class="action-btn" (click)="openInvoice()">Open →</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Total Hours</span>
+      <span class="stat-value">{{ totalHours() }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Active Users</span>
+      <span class="stat-value">{{ activeUsers() }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">This Week</span>
+      <span class="stat-value">{{ weekHours() }}h</span>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2>📊 Hours per User</h2>
+      @if (userHours().length === 0) {
+        <p class="empty">No data available.</p>
+      } @else {
+        <div class="bar-chart">
+          @for (u of userHours(); track u.name) {
+            <div class="bar-row">
+              <span class="bar-label">{{ u.name }}</span>
+              <div class="bar-track">
+                <div class="bar-fill" [style.width.%]="u.percent"></div>
+              </div>
+              <span class="bar-value">{{ u.hours }}h</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <h2>🎯 Job Distribution</h2>
+      @if (jobDistribution().length === 0) {
+        <p class="empty">No data available.</p>
+      } @else {
+        <div class="donut-legend">
+          @for (j of jobDistribution(); track j.name) {
+            <div class="legend-row">
+              <span class="legend-dot" [style.background]="j.color"></span>
+              <span class="legend-name">{{ j.name }}</span>
+              <span class="legend-pct">{{ j.percent }}%</span>
+            </div>
+          }
+        </div>
+        <div class="stacked-bar">
+          @for (j of jobDistribution(); track j.name) {
+            <div class="stacked-segment" [style.width.%]="j.percent" [style.background]="j.color"></div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2>📋 All Worklogs</h2>
+      <div class="table-actions">
+        <select class="filter-select" [(ngModel)]="filterUser" (change)="applyFilter()">
+          <option value="">All Users</option>
+          @for (u of uniqueUsers(); track u) {
+            <option [value]="u">{{ u }}</option>
+          }
+        </select>
+        <select class="filter-select" [(ngModel)]="filterJob" (change)="applyFilter()">
+          <option value="">All Jobs</option>
+          @for (j of allJobTags(); track j.id) {
+            <option [value]="j.id">{{ j.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (filteredWorklogs().length === 0) {
+      <p class="empty">No worklogs to display.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Job</th>
+              <th>Date</th>
+              <th>Hours</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of filteredWorklogs(); track log.id) {
+              <tr [class.editing-row]="editingId() === log.id">
+                <td>{{ log.user_name || log.username || ('User #' + log.user_id) }}</td>
+                <td>
+                  @if (editingId() === log.id) {
+                    <select [(ngModel)]="editForm.job_tag_id">
+                      @for (j of allJobTags(); track j.id) {
+                        <option [value]="j.id" [selected]="j.id === log.job_tag_id">{{ j.name }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="tag-pill">{{ log.job_tag_name || ('Job #' + log.job_tag_id) }}</span>
+                  }
+                </td>
+                <td>{{ log.date }}</td>
+                <td class="hours-cell" [class.hours-warning]="log.hours > 12">
+                  @if (editingId() === log.id) {
+                    <input type="number" step="0.25" [(ngModel)]="editForm.hours" />
+                  } @else {
+                    {{ log.hours }}h
+                  }
+                </td>
+                <td class="desc-cell" [title]="log.description">
+                  @if (editingId() === log.id) {
+                    <input type="text" [(ngModel)]="editForm.description" />
+                  } @else {
+                    {{ log.description || '—' }}
+                  }
+                </td>
+                <td>
+                  <div class="actions">
+                    @if (editingId() === log.id) {
+                      <button class="save-btn" (click)="saveEdit(log)">💾 Save</button>
+                      <button class="cancel-btn" (click)="cancelEdit()">✖</button>
+                    } @else {
+                      <button class="edit-btn" (click)="startEdit(log)">✏️</button>
+                      <button class="delete-btn" (click)="deleteLog(log)">🗑</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2>💾 Saved Invoices</h2>
+      <div class="table-actions">
+        <input
+          type="text"
+          class="filter-input"
+          placeholder="🔍 Search by invoice # or customer..."
+          [(ngModel)]="invoiceSearchTerm"
+          (input)="filterInvoices()" />
+        <button class="refresh-btn" (click)="loadInvoices()">🔄 Refresh</button>
+      </div>
+    </div>
+
+    @if (loadingInvoices()) {
+      <p class="empty">⏳ Loading invoices...</p>
+    } @else if (filteredInvoices().length === 0) {
+      <p class="empty">No saved invoices found. Create one from the Invoice page.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice #</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>PO #</th>
+              <th>Total</th>
+              <th>Saved By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inv of filteredInvoices(); track inv.id) {
+              <tr>
+                <td>
+                  <strong style="color: #1e1b4b;">{{ inv.invoice_number }}</strong>
+                </td>
+                <td>{{ inv.customer_name }}</td>
+                <td>{{ inv.invoice_date }}</td>
+                <td>{{ inv.po_number || '—' }}</td>
+                <td>
+                  <strong>{{ inv.currency }} {{ inv.total }}</strong>
+                </td>
+                <td>
+                  <span class="user-pill">{{ inv.created_by ? 'User #' + inv.created_by : 'Admin' }}</span>
+                </td>
+                <td>
+                  <div class="actions">
+                    <button class="view-btn" (click)="viewInvoice(inv)" title="View">👁 View</button>
+                    <button class="edit-btn" (click)="editInvoice(inv)" title="Edit">✏️ Edit</button>
+                    <button class="delete-btn" (click)="deleteInvoice(inv)" title="Delete">🗑</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="invoice-stats">
+        <span>📊 Total Invoices: <strong>{{ invoices().length }}</strong></span>
+        <span>💰 Total Value: <strong>{{ totalInvoiceValue() }}</strong></span>
+        <span>👥 Unique Customers: <strong>{{ uniqueCustomers() }}</strong></span>
+      </div>
+    }
+  </div>
+
+</div>

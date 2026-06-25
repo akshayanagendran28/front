@@ -1,0 +1,383 @@
+<!-- ======== FORM PAGE ======== -->
+<div *ngIf="showForm">
+  <header class="topbar no-print">
+    <span></span>
+    <h1>Generate Quotation</h1>
+    <span></span>
+  </header>
+
+  <div class="form-wrap">
+    <div *ngIf="errorMessage" class="err-box">{{ errorMessage }}</div>
+
+    <div class="grid2">
+      <!-- Company -->
+      <div class="card">
+        <h2>🏢 Your Company</h2>
+        <div class="field">
+          <label>Company Name</label>
+          <input type="text" [(ngModel)]="form.company_name" placeholder="Acme Pvt. Ltd." />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Currency</label>
+            <select [(ngModel)]="form.currency">
+              <option value="₹">₹ INR</option>
+              <option value="$">$ USD</option>
+              <option value="€">€ EUR</option>
+              <option value="£">£ GBP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Hourly Rate</label>
+            <input type="number" [(ngModel)]="form.hourly_rate" placeholder="2500" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Tax / GST %</label>
+          <input type="number" [(ngModel)]="form.tax_pct" placeholder="18" />
+        </div>
+      </div>
+
+      <!-- Client -->
+      <div class="card">
+        <h2>👤 Client Details</h2>
+        <div class="field">
+          <label>Client Name</label>
+          <input type="text" [(ngModel)]="form.client_name" placeholder="Client Name" />
+        </div>
+        <div class="field">
+          <label>Client Email</label>
+          <input type="email" [(ngModel)]="form.client_email" placeholder="client@example.com" />
+        </div>
+        <div class="field">
+          <label>Project Name</label>
+          <input type="text" [(ngModel)]="form.project_name" placeholder="Website Redesign" />
+        </div>
+        <div class="field">
+          <label>Valid Until</label>
+          <input type="date" [(ngModel)]="form.valid_until" />
+        </div>
+      </div>
+
+      <!-- Worklog -->
+      <div class="card">
+        <h2>📅 Worklog Period (Optional)</h2>
+        <div class="row2">
+          <div class="field">
+            <label>From Date</label>
+            <input type="date" [(ngModel)]="form.date_from" />
+          </div>
+          <div class="field">
+            <label>To Date</label>
+            <input type="date" [(ngModel)]="form.date_to" />
+          </div>
+        </div>
+        <p class="hint">Leave blank to include all worklogs</p>
+      </div>
+
+      <!-- Notes -->
+      <div class="card">
+        <h2>📝 Notes &amp; Terms</h2>
+        <div class="field">
+          <label>Additional Notes</label>
+          <textarea [(ngModel)]="form.notes" rows="5" placeholder="Payment terms, thank-you note, etc."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <button class="gen-btn" (click)="generate()" [disabled]="isLoading">
+      {{ isLoading ? 'Generating...' : '✨ Generate Quotation' }}
+    </button>
+  </div>
+</div>
+
+<!-- ======== PREVIEW PAGE ======== -->
+<div *ngIf="showPreview">
+  <header class="topbar no-print">
+    <button class="back-btn" (click)="goBack()">← Edit Details</button>
+    <h1>Quotation Preview</h1>
+    <div class="header-actions">
+      <button class="download-btn" (click)="downloadPDF()">📥 Download PDF</button>
+      <button class="print-btn" (click)="print()">🖨 Print</button>
+    </div>
+  </header>
+
+  <!-- Template switcher -->
+  <div class="tmpl-bar no-print">
+    <p>Choose Template:</p>
+    <div class="tmpl-tabs">
+      <button class="ttab" [class.active]="activeTemplate === 'classic'" (click)="setTemplate('classic')">
+        <span class="tl">Classic</span><span class="td">Timeless serif</span>
+      </button>
+      <button class="ttab" [class.active]="activeTemplate === 'corporate'" (click)="setTemplate('corporate')">
+        <span class="tl">Corporate</span><span class="td">Dark &amp; bold</span>
+      </button>
+      <button class="ttab" [class.active]="activeTemplate === 'compact'" (click)="setTemplate('compact')">
+        <span class="tl">Compact</span><span class="td">Minimal clean</span>
+      </button>
+      <button class="ttab" [class.active]="activeTemplate === 'elegant'" (click)="setTemplate('elegant')">
+        <span class="tl">Elegant</span><span class="td">Luxury gold</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="a4wrap">
+    <div class="a4" id="quotation-paper">
+      <ng-container *ngIf="Q">
+        <!-- CLASSIC -->
+        <div *ngIf="activeTemplate === 'classic'" class="cl">
+          <div class="cl-hdr">
+            <div class="cl-co">{{ Q.company_name }}</div>
+            <div class="cl-right">
+              <h2>QUOTATION</h2>
+              <p>Date: {{ Q.quotation_date }}</p>
+              <p *ngIf="Q.valid_until">Valid Until: {{ Q.valid_until }}</p>
+            </div>
+          </div>
+          <div class="cl-div"></div>
+          <div class="cl-to">
+            <strong>Bill To:</strong>
+            <p>{{ Q.client_name }}</p>
+            <p *ngIf="Q.client_email">{{ Q.client_email }}</p>
+            <p><em>Project: {{ Q.project_name }}</em></p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Hours</th>
+                <th>Rate</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of Q.items">
+                <td>{{ i.description }}</td>
+                <td>{{ i.hours }}h</td>
+                <td>{{ Q.currency }}{{ format(i.rate) }}/hr</td>
+                <td>{{ Q.currency }}{{ format(i.amount) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="cl-totals">
+            <div class="tr"><span>Subtotal</span><span>{{ Q.currency }}{{ Q.subtotal }}</span></div>
+            <div class="tr"><span>Tax ({{ Q.tax_pct }}%)</span><span>{{ Q.currency }}{{ Q.tax_amount }}</span></div>
+            <div class="tr big"><span>Total</span><span>{{ Q.currency }}{{ Q.total }}</span></div>
+          </div>
+          <div class="cl-notes" *ngIf="Q.notes"><strong>Notes:</strong> {{ Q.notes }}</div>
+          <div class="sign">
+            <div class="sign-line"></div>
+            <div class="sign-name">Authorized Signatory</div>
+            <div class="sign-co">{{ Q.company_name }}</div>
+          </div>
+        </div>
+
+        <!-- CORPORATE -->
+        <div *ngIf="activeTemplate === 'corporate'" class="co">
+          <div class="co-hdr">
+            <div class="co-hdr-co">{{ Q.company_name }}</div>
+            <div class="co-hdr-right">
+              <h2>QUOTATION</h2>
+              <p>Date: {{ Q.quotation_date }}</p>
+              <p *ngIf="Q.valid_until">Valid Until: {{ Q.valid_until }}</p>
+            </div>
+          </div>
+          <div class="co-stripe"></div>
+          <div class="co-body">
+            <div class="co-info">
+              <div class="co-info-blk">
+                <div class="co-lbl">Prepared For</div>
+                <div class="co-val">{{ Q.client_name }}</div>
+                <div class="co-sub" *ngIf="Q.client_email">{{ Q.client_email }}</div>
+              </div>
+              <div class="co-info-blk">
+                <div class="co-lbl">Project</div>
+                <div class="co-val">{{ Q.project_name }}</div>
+              </div>
+              <div class="co-info-blk">
+                <div class="co-lbl">Amount Due</div>
+                <div class="co-val" style="font-size:18px;color:#1e40af">{{ Q.currency }}{{ Q.total }}</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px">#</th>
+                  <th>Service Description</th>
+                  <th style="width:80px">Hours</th>
+                  <th style="width:110px">Rate/hr</th>
+                  <th style="width:110px">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let i of Q.items; let idx = index">
+                  <td>{{ (idx + 1).toString().padStart(2, '0') }}</td>
+                  <td>{{ i.description }}</td>
+                  <td>{{ i.hours }}h</td>
+                  <td>{{ Q.currency }}{{ format(i.rate) }}</td>
+                  <td>{{ Q.currency }}{{ format(i.amount) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="co-tots">
+              <div class="co-t"><span>Subtotal</span><span>{{ Q.currency }}{{ Q.subtotal }}</span></div>
+              <div class="co-t"><span>GST/Tax ({{ Q.tax_pct }}%)</span><span>{{ Q.currency }}{{ Q.tax_amount }}</span></div>
+              <div class="co-t co-tg"><span>Grand Total</span><span>{{ Q.currency }}{{ Q.total }}</span></div>
+            </div>
+            <div class="co-notes" *ngIf="Q.notes">{{ Q.notes }}</div>
+            <div class="sign">
+              <div class="sign-line"></div>
+              <div class="sign-name">Authorized Signatory</div>
+              <div class="sign-co">{{ Q.company_name }}</div>
+            </div>
+          </div>
+          <div class="co-footer">Thank you for your business &nbsp;·&nbsp; {{ Q.company_name }}</div>
+        </div>
+
+        <!-- COMPACT (FIXED) -->
+        <div *ngIf="activeTemplate === 'compact'" class="cm">
+          <div class="cm-top">
+            <div class="cm-co">{{ Q.company_name }}</div>
+            <div class="cm-meta">
+              <div class="cm-lbl">QUOTATION</div>
+              <div class="cm-date">{{ Q.quotation_date }}</div>
+            </div>
+          </div>
+          <div class="cm-client">
+            To: <strong>{{ Q.client_name }}</strong>
+            <span *ngIf="Q.client_email"> &nbsp;·&nbsp; {{ Q.client_email }}</span>
+            &nbsp;·&nbsp; <em>{{ Q.project_name }}</em>
+            <span *ngIf="Q.valid_until"> &nbsp;·&nbsp; Valid until {{ Q.valid_until }}</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Hours</th>
+                <th>Rate</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of Q.items">
+                <td>{{ i.description }}</td>
+                <td>{{ i.hours }}h</td>
+                <td>{{ Q.currency }}{{ format(i.rate) }}</td>
+                <td>{{ Q.currency }}{{ format(i.amount) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr><td colspan="3">Subtotal</td><td>{{ Q.currency }}{{ Q.subtotal }}</td></tr>
+              <tr><td colspan="3">Tax {{ Q.tax_pct }}%</td><td>{{ Q.currency }}{{ Q.tax_amount }}</td></tr>
+              <tr class="cm-total">
+                <td colspan="3"><strong>TOTAL</strong></td>
+                <td><strong>{{ Q.currency }}{{ Q.total }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- BOTTOM: Notes/Payment/Terms (left) + Signature (right) - clean spacing -->
+          <div class="cm-bottom-block">
+            <div class="cm-notes-block">
+              <div *ngIf="Q.bank_details">
+                <div class="nb-title">Payment Details</div>
+                <div class="nb-text">{{ Q.bank_details }}</div>
+              </div>
+              <div *ngIf="Q.notes">
+                <div class="nb-title">Notes</div>
+                <div class="nb-text">{{ Q.notes }}</div>
+              </div>
+              <div *ngIf="Q.terms">
+                <div class="nb-title">Terms &amp; Conditions</div>
+                <div class="nb-text">{{ Q.terms }}</div>
+              </div>
+            </div>
+            <div class="cm-sign-wrap">
+              <div class="sign-line"></div>
+              <div class="sign-name">Authorized Signatory</div>
+              <div class="sign-co">{{ Q.company_name }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELEGANT (FIXED) -->
+        <div *ngIf="activeTemplate === 'elegant'" class="el">
+          <div class="el-top">
+            <div class="el-accent"></div>
+            <div class="el-accent2"></div>
+            <div class="el-top-co">{{ Q.company_name }}</div>
+            <div class="el-top-h">Quotation</div>
+            <div class="el-top-date">
+              Issued: {{ Q.quotation_date }}
+              <span *ngIf="Q.valid_until"> &nbsp;·&nbsp; Valid Until: {{ Q.valid_until }}</span>
+            </div>
+          </div>
+          <div class="el-body">
+            <div class="el-cards">
+              <div>
+                <div class="el-card-lbl">Prepared For</div>
+                <div class="el-card-val">{{ Q.client_name }}</div>
+                <div class="el-card-sub" *ngIf="Q.client_email">{{ Q.client_email }}</div>
+              </div>
+              <div>
+                <div class="el-card-lbl">Project</div>
+                <div class="el-card-val">{{ Q.project_name }}</div>
+              </div>
+              <div>
+                <div class="el-card-lbl">Total Due</div>
+                <div class="el-card-val" style="font-size:20px;font-weight:700;color:#1a1a2e">
+                  {{ Q.currency }}{{ Q.total }}
+                </div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Service Description</th>
+                  <th>Hours</th>
+                  <th>Rate/hr</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let i of Q.items">
+                  <td>{{ i.description }}</td>
+                  <td>{{ i.hours }}h</td>
+                  <td>{{ Q.currency }}{{ format(i.rate) }}</td>
+                  <td>{{ Q.currency }}{{ format(i.amount) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="el-totals">
+              <div class="et"><span>Subtotal</span><span>{{ Q.currency }}{{ Q.subtotal }}</span></div>
+              <div class="et"><span>Tax ({{ Q.tax_pct }}%)</span><span>{{ Q.currency }}{{ Q.tax_amount }}</span></div>
+              <div class="et etg"><span>Total</span><span>{{ Q.currency }}{{ Q.total }}</span></div>
+            </div>
+
+            <!-- Notes & Payment Details pulled DOWN -->
+            <div *ngIf="Q.bank_details" class="el-notes">
+              <span class="nb-title">Payment Details</span>{{ Q.bank_details }}
+            </div>
+            <div *ngIf="Q.notes" class="el-notes">
+              <span class="nb-title">Notes</span>"{{ Q.notes }}"
+            </div>
+
+            <!-- Footer: Terms & Conditions (left) + Signature (right) on SAME line -->
+            <div class="el-footer">
+              <div class="el-footer-left">
+                <div class="el-footer-terms-label">Terms &amp; Conditions</div>
+                <div class="el-footer-terms" *ngIf="Q.terms">{{ Q.terms }}</div>
+                <div class="el-footer-terms" *ngIf="!Q.terms">Payment due within 30 days. Thank you for your business.</div>
+              </div>
+              <div class="el-sign-wrap">
+                <div class="sign-line" style="background:#c9a84c"></div>
+                <div class="sign-name">Authorized Signatory</div>
+                <div class="sign-co">{{ Q.company_name }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

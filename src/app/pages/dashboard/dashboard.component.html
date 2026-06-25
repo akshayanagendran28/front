@@ -1,0 +1,270 @@
+<div class="dashboard-wrap">
+  <!-- TOP BAR -->
+  <header class="dash-topbar">
+    <div class="dash-topbar-left">
+      <h1>📊 Dashboard</h1>
+    </div>
+    <div class="dash-topbar-right">
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="dashboard-content">
+
+    <!-- SUCCESS / ERROR MESSAGES -->
+    @if (successMessage()) {
+      <div class="success-msg">✅ {{ successMessage() }}</div>
+    }
+    @if (formError()) {
+      <div class="error-msg">⚠️ {{ formError() }}</div>
+    }
+    @if (jobTagsError()) {
+      <div class="error-msg">⚠️ {{ jobTagsError() }}</div>
+    }
+
+    <!-- QUICK ACTIONS: QUOTATION + INVOICE -->
+    <div class="quick-actions">
+
+      <!-- GENERATE QUOTATION -->
+      <div class="section-card quotation-card">
+        <h2>📄 Generate Quotation</h2>
+        <p class="muted">Create a professional quotation for your client using AI-generated work items.</p>
+        <button class="primary-btn" (click)="openQuotation()">
+          ✨ Generate New Quotation
+        </button>
+      </div>
+
+      <!-- CREATE INVOICE -->
+      <div class="section-card invoice-card">
+        <h2>💰 Create Invoice</h2>
+        <p class="muted">Generate a professional invoice with payment tracking and balance due.</p>
+        <button class="primary-btn" (click)="openInvoice()">
+          🧾 Create New Invoice
+        </button>
+      </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+      <!-- ADD WORKLOG FORM -->
+      <div class="section-card">
+        <h2>⏱️ Log Work Hours</h2>
+        <form (ngSubmit)="onSubmit()" #worklogForm="ngForm">
+          <div class="field-row">
+            <div class="field">
+              <label>Date *</label>
+              <input type="date" [(ngModel)]="form.date" name="date" required />
+            </div>
+            <div class="field">
+              <label>Hours *</label>
+              <input type="number" step="0.25" [(ngModel)]="form.hours" name="hours" placeholder="e.g. 4.5" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Job / Project *</label>
+            <select [(ngModel)]="form.job_tag_id" name="job_tag_id" required>
+              <option value="">— Select a job —</option>
+              @for (tag of jobTags(); track tag.id) {
+                <option [value]="tag.id">{{ tag.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Description</label>
+            <textarea [(ngModel)]="form.description" name="description" rows="3"
+              placeholder="What did you work on?"></textarea>
+          </div>
+
+          <button type="submit" class="primary-btn" [disabled]="loading() || worklogForm.invalid">
+            {{ loading() ? '⏳ Saving...' : '💾 Save Worklog' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- RECENT WORKLOGS -->
+      <div class="section-card">
+        <h2>📋 Recent Worklogs</h2>
+        @if (worklogs().length === 0) {
+          <p class="muted empty">No worklogs yet. Log your first work hour above!</p>
+        } @else {
+          <div class="worklog-list">
+            @for (log of worklogs().slice(0, 10); track log.id) {
+              <div class="worklog-item">
+                <div class="worklog-head">
+                  <span class="worklog-date">{{ log.date }}</span>
+                  <span class="worklog-hours">{{ log.hours }}h</span>
+                </div>
+                <div class="worklog-job">{{ log.job_tag_name || ('Job #' + log.job_tag_id) }}</div>
+                @if (log.description) {
+                  <div class="worklog-desc">{{ log.description }}</div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .dashboard-wrap { min-height: 100vh; background: #f1f5f9; }
+
+  /* TOPBAR */
+  .dash-topbar {
+    background: #1e1b4b;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .dash-topbar h1 { color: #fff; font-size: 18px; font-weight: 600; margin: 0; }
+
+  .logout-btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+  .dashboard-content { max-width: 1100px; margin: 24px auto; padding: 0 20px 60px; }
+
+  /* SECTION CARDS */
+  .section-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-card h2 { font-size: 16px; font-weight: 600; color: #1e1b4b; margin: 0 0 12px; }
+
+  /* ✅ QUICK ACTIONS - 2 columns for Quotation + Invoice */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .quick-actions .section-card {
+    margin-bottom: 0;
+  }
+
+  /* QUOTATION CARD (purple gradient) */
+  .quotation-card {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #fff;
+    border: none;
+  }
+  .quotation-card h2 { color: #fff; }
+  .quotation-card .muted { color: rgba(255,255,255,0.85); margin-bottom: 16px; }
+  .quotation-card .primary-btn {
+    background: #fff;
+    color: #4f46e5;
+  }
+  .quotation-card .primary-btn:hover { background: #f8fafc; }
+
+  /* ✅ INVOICE CARD (green gradient) */
+  .invoice-card {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    color: #fff;
+    border: none;
+  }
+  .invoice-card h2 { color: #fff; }
+  .invoice-card .muted { color: rgba(255,255,255,0.85); margin-bottom: 16px; }
+  .invoice-card .primary-btn {
+    background: #fff;
+    color: #16a34a;
+  }
+  .invoice-card .primary-btn:hover { background: #f8fafc; }
+
+  .muted { color: #64748b; font-size: 13px; }
+  .empty { text-align: center; padding: 30px 20px; font-style: italic; }
+
+  /* DASHBOARD GRID */
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* FORM FIELDS */
+  .field { display: flex; flex-direction: column; margin-bottom: 14px; }
+  .field label { font-size: 12px; color: #475569; margin-bottom: 5px; font-weight: 600; }
+  .field input, .field select, .field textarea {
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: #1e293b;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #6366f1; }
+  .field textarea { resize: vertical; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* PRIMARY BUTTON */
+  .primary-btn {
+    background: #4f46e5;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  .primary-btn:hover:not(:disabled) { background: #4338ca; }
+  .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ALERTS */
+  .success-msg {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .error-msg {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  /* WORKLOG LIST */
+  .worklog-list { display: flex; flex-direction: column; gap: 10px; max-height: 500px; overflow-y: auto; }
+  .worklog-item {
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .worklog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .worklog-date { font-size: 11px; color: #64748b; font-weight: 600; }
+  .worklog-hours { font-size: 13px; font-weight: 700; color: #1e1b4b; background: #eef2ff; padding: 2px 8px; border-radius: 4px; }
+  .worklog-job { font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 2px; }
+  .worklog-desc { font-size: 12px; color: #64748b; }
+
+  /* RESPONSIVE */
+  @media (max-width: 720px) {
+    .quick-actions { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .dash-topbar { flex-direction: column; gap: 10px; align-items: flex-start; }
+  }
+</style>
