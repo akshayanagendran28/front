@@ -8,63 +8,74 @@
 
   <div class="form-wrap">
 
-    <!-- ✅ OPTIONAL: AI helper at the top (manual form is still primary) -->
     <div class="ai-helper-row">
       <div class="upload-card">
         <h3>📁 Optional: Upload PO to auto-fill via AI</h3>
         <p class="action-desc">Or just fill the form manually below</p>
         <div class="upload-area" [class.has-file]="uploadedFile">
-          <input
-            type="file"
-            id="purchaseFile"
-            accept=".pdf,.jpg,.jpeg,.png,.webp"
-            (change)="onPurchaseFileUpload($event)" />
+          <input type="file" id="purchaseFile" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onPurchaseFileUpload($event)" />
           <label for="purchaseFile" class="upload-label">
             <span *ngIf="!uploadedFile" class="upload-icon">📎</span>
             <span *ngIf="!uploadedFile">Click to upload (PDF/JPG/PNG)</span>
             <span *ngIf="uploadedFile" class="upload-icon">✅</span>
-            <span *ngIf="uploadedFile" class="file-info">
-              {{ uploadedFileName }} ({{ formatFileSize(uploadedFileSize) }})
-            </span>
+            <span *ngIf="uploadedFile" class="file-info">{{ uploadedFileName }} ({{ formatFileSize(uploadedFileSize) }})</span>
           </label>
         </div>
-        <button
-          *ngIf="uploadedFile"
-          type="button"
-          class="remove-file-btn"
-          (click)="removeUploadedFile()">
-          ✕ Remove File
-        </button>
+        <button *ngIf="uploadedFile" type="button" class="remove-file-btn" (click)="removeUploadedFile()">✕ Remove File</button>
       </div>
 
       <div class="ai-card">
         <h3>🤖 Optional: AI Auto-fill</h3>
         <p class="action-desc">Upload a file first, then click the button</p>
-        <button
-          type="button"
-          class="ai-assistant-btn"
-          (click)="askAI()"
-          [disabled]="aiLoading">
+        <button type="button" class="ai-assistant-btn" (click)="askAI()" [disabled]="aiLoading">
           <span *ngIf="!aiLoading">✨ AI Auto-fill from File</span>
           <span *ngIf="aiLoading">⏳ Working...</span>
         </button>
         <p class="ai-hint" *ngIf="aiProgressMessage">{{ aiProgressMessage }}</p>
-        <p class="ai-hint" *ngIf="!aiProgressMessage">
-          💡 Or just type the values manually below — AI is optional
-        </p>
+        <p class="ai-hint" *ngIf="!aiProgressMessage">💡 Or just type the values manually below — AI is optional</p>
+      </div>
+
+      <div class="ai-card ocr-card">
+        <h3>📷 Optional: Local OCR (Offline)</h3>
+        <p class="action-desc">Upload a file first, then extract using on-server EasyOCR — no cloud, no API key.</p>
+        <button type="button" class="ai-assistant-btn ocr-btn" (click)="extractWithLocalOcr()" [disabled]="ocrLoading || !uploadedFile">
+          <span *ngIf="!ocrLoading">🔍 Extract with Local OCR</span>
+          <span *ngIf="ocrLoading">⏳ Reading...</span>
+        </button>
+        <p class="ai-hint" *ngIf="ocrProgressMessage">{{ ocrProgressMessage }}</p>
+        <p class="ai-hint" *ngIf="!ocrProgressMessage && !uploadedFile">💡 Upload a PDF/JPG/PNG above, then click to auto-fill.</p>
       </div>
     </div>
 
-    <!-- ✅ FULL MANUAL FORM (all original fields) -->
+    <div *ngIf="ocrWarnings.length > 0" class="ocr-warnings">
+      <div class="ocr-warnings-head">
+        <strong>⚠️ Please verify these fields — OCR was unsure:</strong>
+        <button type="button" class="ocr-dismiss" (click)="dismissOcrWarnings()">✕</button>
+      </div>
+      <ul>
+        <li *ngFor="let w of ocrWarnings">{{ w }}</li>
+      </ul>
+      <p class="ocr-warnings-note">💡 All fields are editable below. Correct anything that looks wrong before clicking <strong>Generate Invoice</strong>.</p>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <h2>🏢 Your Company</h2>
         <div class="field">
-          <label>Company Logo *</label>
+          <label>Company Logo</label>
           <input type="file" accept="image/*" (change)="onLogoUpload($event)" />
           <small class="hint">Recommended: 5cm × 2cm</small>
         </div>
-        <div class="field"><label>Company Name *</label><input type="text" [(ngModel)]="form.company_name" /></div>
+        <div class="field">
+          <label>Authorised Signatory Signature</label>
+          <input type="file" accept="image/*" (change)="onSignatureUpload($event)" />
+          <small class="hint">Upload signature image (PNG with transparent background recommended)</small>
+          <div *ngIf="form.signature_image" class="sig-preview">
+            <img [src]="form.signature_image" alt="Signature Preview" />
+            <button type="button" (click)="form.signature_image = ''">✕ Remove</button>
+          </div>
+        </div>
+        <div class="field"><label>Company Name</label><input type="text" [(ngModel)]="form.company_name" /></div>
         <div class="field"><label>Company Address</label><textarea [(ngModel)]="form.company_address" rows="3"></textarea></div>
         <div class="row2">
           <div class="field"><label>Email</label><input type="email" [(ngModel)]="form.company_email" /></div>
@@ -79,7 +90,7 @@
 
       <div class="card">
         <h2>👤 Bill To</h2>
-        <div class="field"><label>Client Name *</label><input type="text" [(ngModel)]="form.client_name" /></div>
+        <div class="field"><label>Client Name</label><input type="text" [(ngModel)]="form.client_name" /></div>
         <div class="field"><label>Client Address</label><textarea [(ngModel)]="form.client_address" rows="3"></textarea></div>
         <div class="field"><label>Client GSTIN</label><input type="text" [(ngModel)]="form.client_gst" /></div>
       </div>
@@ -126,9 +137,9 @@
       </div>
 
       <div class="card">
-        <h2>📝 Notes *</h2>
+        <h2>📝 Notes</h2>
         <div class="field">
-          <label>Notes / Remarks *</label>
+          <label>Notes / Remarks</label>
           <textarea [(ngModel)]="form.notes" rows="4" placeholder="Notes shown on all invoices..."></textarea>
         </div>
       </div>
@@ -158,6 +169,43 @@
       </div>
     </div>
 
+    <!-- ✅ Digital Signature Toggle -->
+    <div class="sig-toggle-card">
+      <div class="sig-toggle-left">
+        <span class="sig-toggle-icon">🔐</span>
+        <div>
+          <div class="sig-toggle-title">Digital Signature</div>
+          <div class="sig-toggle-desc">Cryptographically sign this invoice to prevent tampering</div>
+        </div>
+      </div>
+      <label class="sig-toggle-switch">
+        <input type="checkbox" [(ngModel)]="useDigitalSignature" />
+        <span class="sig-toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- ✅ Name input shown only when toggle is ON -->
+    <div *ngIf="useDigitalSignature" class="sig-name-card">
+      <label class="sig-name-label">✍️ Authorised Signatory Name</label>
+      <div class="sig-name-input-wrap">
+        <input
+          type="text"
+          [(ngModel)]="authorisedName"
+          placeholder="Type name or select below"
+          class="sig-name-input"
+          (focus)="showNameDropdown = savedSignatories.length > 0"
+          (blur)="hideDropdown()" />
+        <div *ngIf="showNameDropdown && savedSignatories.length > 0" class="sig-name-dropdown">
+          <div
+            *ngFor="let name of savedSignatories"
+            class="sig-name-option"
+            (mousedown)="selectSignatory(name)">
+            {{ name }}
+          </div>
+        </div>
+      </div>
+    </div>
+
     <button class="gen-btn" (click)="generate()">✨ Generate Invoice</button>
   </div>
 </div>
@@ -176,9 +224,7 @@
   <div class="tmpl-bar no-print">
     <p>Choose Template:</p>
     <div class="tmpl-tabs">
-      <button *ngFor="let t of templates" class="ttab"
-              [class.active]="activeTemplate === t.id"
-              (click)="setTemplate(t.id)">
+      <button *ngFor="let t of templates" class="ttab" [class.active]="activeTemplate === t.id" (click)="setTemplate(t.id)">
         <span class="tl">{{ t.name }}</span>
         <span class="td">{{ t.desc }}</span>
       </button>
@@ -188,6 +234,7 @@
   <div class="a4wrap">
     <div class="a4" id="invoice-paper">
 
+      <!-- ============= CLASSIC TEMPLATE ============= -->
       <div *ngIf="activeTemplate === 'classic'" class="cl">
         <div class="cl-hdr">
           <div class="cl-logo-vertical">
@@ -211,10 +258,7 @@
         </div>
 
         <div class="cl-meta-row">
-          <div class="cl-meta-cell">
-            <span class="cl-lbl">INVOICE NO.</span>
-            <strong class="cl-invoice-num-big">{{ invoiceNumber }}</strong>
-          </div>
+          <div class="cl-meta-cell"><span class="cl-lbl">INVOICE NO.</span><strong class="cl-invoice-num-big">{{ invoiceNumber }}</strong></div>
           <div class="cl-meta-cell"><span class="cl-lbl">INVOICE DATE</span><strong>{{ form.invoice_date | date:'d MMM y' }}</strong></div>
           <div class="cl-meta-cell"><span class="cl-lbl">PO NUMBER</span><strong>{{ form.po_number }}</strong></div>
           <div class="cl-meta-cell"><span class="cl-lbl">PO DATE</span><strong>{{ form.po_date | date:'d MMM y' }}</strong></div>
@@ -285,6 +329,7 @@
           </div>
         </div>
 
+        <!-- CLASSIC SIGNATURES -->
         <div class="cl-signatures">
           <div class="cl-sig-block">
             <div class="cl-sig-line"></div>
@@ -293,12 +338,19 @@
           </div>
           <div class="cl-sig-block right">
             <div class="cl-sig-name">For {{ form.company_name }}</div>
+            <img *ngIf="form.signature_image" [src]="form.signature_image" class="sig-img-inline" alt="Signature" />
+            <div *ngIf="invoiceSignature" class="digital-sig-block">
+              <div class="digital-sig-signed-by">Digitally signed by</div>
+              <div class="digital-sig-name">{{ authorisedName }}</div>
+              <div class="digital-sig-date">Date: {{ invoiceSignedAt }}</div>
+            </div>
             <div class="cl-sig-line"></div>
             <div class="cl-sig-label">AUTHORISED SIGNATORY</div>
           </div>
         </div>
       </div>
 
+      <!-- ============= CORPORATE TEMPLATE ============= -->
       <div *ngIf="activeTemplate === 'corporate'" class="co">
         <div class="co-top">
           <div class="co-co-block">
@@ -377,6 +429,7 @@
             </div>
           </div>
 
+          <!-- CORPORATE SIGNATURES -->
           <div class="co-sigs">
             <div class="co-sig-block">
               <div class="co-sig-line"></div>
@@ -385,6 +438,12 @@
             </div>
             <div class="co-sig-block right">
               <div class="co-sig-name">For {{ form.company_name }}</div>
+              <img *ngIf="form.signature_image" [src]="form.signature_image" class="sig-img-inline" alt="Signature" />
+              <div *ngIf="invoiceSignature" class="digital-sig-block">
+                <div class="digital-sig-signed-by">Digitally signed by</div>
+                <div class="digital-sig-name">{{ authorisedName }}</div>
+                <div class="digital-sig-date">Date: {{ invoiceSignedAt }}</div>
+              </div>
               <div class="co-sig-line"></div>
               <div class="co-sig-label">AUTHORISED SIGNATORY</div>
             </div>
@@ -392,6 +451,7 @@
         </div>
       </div>
 
+      <!-- ============= COMPACT TEMPLATE ============= -->
       <div *ngIf="activeTemplate === 'compact'" class="cm">
         <div class="cm-hdr">
           <div class="cm-logo-vertical">
@@ -474,6 +534,7 @@
           </div>
         </div>
 
+        <!-- COMPACT SIGNATURES -->
         <div class="cm-sigs">
           <div class="cm-sig-block">
             <div class="cm-sig-line"></div>
@@ -482,12 +543,19 @@
           </div>
           <div class="cm-sig-block right">
             <div class="cm-sig-name">For {{ form.company_name }}</div>
+            <img *ngIf="form.signature_image" [src]="form.signature_image" class="sig-img-inline" alt="Signature" />
+            <div *ngIf="invoiceSignature" class="digital-sig-block">
+              <div class="digital-sig-signed-by">Digitally signed by</div>
+              <div class="digital-sig-name">{{ authorisedName }}</div>
+              <div class="digital-sig-date">Date: {{ invoiceSignedAt }}</div>
+            </div>
             <div class="cm-sig-line"></div>
             <div class="cm-sig-label">AUTHORISED SIGNATORY</div>
           </div>
         </div>
       </div>
 
+      <!-- ============= ELEGANT TEMPLATE ============= -->
       <div *ngIf="activeTemplate === 'elegant'" class="el">
         <div class="el-top">
           <div class="el-logo-info-block">
@@ -563,6 +631,7 @@
             </div>
           </div>
 
+          <!-- ELEGANT SIGNATURES -->
           <div class="el-sigs">
             <div class="el-sig-block">
               <div class="el-sig-line"></div>
@@ -571,6 +640,12 @@
             </div>
             <div class="el-sig-block right">
               <div class="el-sig-name">For {{ form.company_name }}</div>
+              <img *ngIf="form.signature_image" [src]="form.signature_image" class="sig-img-inline" alt="Signature" />
+              <div *ngIf="invoiceSignature" class="digital-sig-block">
+                <div class="digital-sig-signed-by">Digitally signed by</div>
+                <div class="digital-sig-name">{{ authorisedName }}</div>
+                <div class="digital-sig-date">Date: {{ invoiceSignedAt }}</div>
+              </div>
               <div class="el-sig-line"></div>
               <div class="el-sig-label">AUTHORISED SIGNATORY</div>
             </div>

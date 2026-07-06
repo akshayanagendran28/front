@@ -169,6 +169,9 @@ export interface Invoice {
   company_gst?: string;
   company_logo?: string;
 
+  // ✅ NEW: Authorised signatory name
+  authorised_name?: string;
+
   // Line items + totals
   items: InvoiceItem[];
   subtotal: number;
@@ -188,6 +191,22 @@ export interface InvoiceSaveResponse {
 
 export interface InvoiceListResponse {
   results: Invoice[];
+}
+
+// ─── NEW: Invoice OCR (PaddleOCR) Response ────────────────────────────────
+export interface InvoiceOcrResponse {
+  success: boolean;
+  data: any;                       // same shape applyAIResponse() expects
+  confidence: Record<string, number>;
+  warnings: string[];
+  raw_line_count: number;
+  detail?: string;                 // present on error responses
+}
+
+// ─── NEW: Invoice Digital Signature Response ──────────────────────────────
+export interface InvoiceSignatureResponse {
+  signature: string;  // HMAC-SHA256 signature
+  hash: string;       // SHA-256 hash of invoice data
 }
 
 // ─── Service ───────────────────────────────────────────────────────────────
@@ -318,13 +337,49 @@ export class ApiService {
       `${API_BASE}/invoices/${id}/`
     );
   }
-  // Add inside ApiService class:
 
-/**
- * Get invoice by invoice_number (used to check if exists before saving)
- */
-getInvoiceByNumber(invoiceNumber: string): Observable<Invoice> {
-  return this.http.get<Invoice>(`${API_BASE}/invoices/by-number/${invoiceNumber}/`);
-}
+  /**
+   * Get invoice by invoice_number (used to check if exists before saving)
+   */
+  getInvoiceByNumber(invoiceNumber: string): Observable<Invoice> {
+    return this.http.get<Invoice>(`${API_BASE}/invoices/by-number/${invoiceNumber}/`);
+  }
 
+  /**
+   * Extract invoice/PO data from an uploaded image or PDF using
+   * server-side PaddleOCR. Returns data in the SAME shape the
+   * invoice form already consumes (see applyAIResponse).
+   *
+   * NOTE: We send FormData (multipart). Do NOT set Content-Type
+   * manually — Angular/HttpClient sets the correct multipart
+   * boundary automatically. The JWT interceptor still applies.
+   */
+  extractInvoiceOcr(file: File): Observable<InvoiceOcrResponse> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    return this.http.post<InvoiceOcrResponse>(
+      `${API_BASE}/invoices/ocr/`,
+      formData
+    );
+  }
+
+  /**
+   * ✅ NEW: Sign invoice data using backend HMAC-SHA256
+   * Sends critical invoice fields to /api/invoices/sign/
+   * Returns { signature, hash }
+   */
+  signInvoice(data: any): Observable<InvoiceSignatureResponse> {
+    return this.http.post<InvoiceSignatureResponse>(
+      `${API_BASE}/invoices/sign/`,
+      data
+    );
+  }
+
+  /**
+   * ✅ NEW: Get list of previously used authorised signatory names
+   * Returns array of unique names from past invoices
+   */
+  getSignatories(): Observable<string[]> {
+    return this.http.get<string[]>(`${API_BASE}/invoices/signatories/`);
+  }
 }

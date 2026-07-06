@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { ApiService, JobTag, Worklog } from '../../services/api.service';
+import { ApiService, JobTag, Worklog, Invoice } from '../../services/api.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -21,6 +21,11 @@ export class DashboardComponent implements OnInit {
   successMessage = signal<string | null>(null);
   loading = signal(false);
 
+  // ✅ Invoice signals
+  invoices = signal<Invoice[]>([]);
+  invoicesLoading = signal(false);
+  invoiceSearchTerm = '';
+
   form = {
     date: new Date().toISOString().slice(0, 10),
     hours: '',
@@ -37,6 +42,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadJobTags();
     this.loadWorklogs();
+    this.loadInvoices();
   }
 
   loadJobTags() {
@@ -50,6 +56,42 @@ export class DashboardComponent implements OnInit {
     this.api.getWorklogs().subscribe({
       next: (res) => this.worklogs.set(res.results || []),
       error: () => {},
+    });
+  }
+
+  // ✅ Load invoices from backend
+  loadInvoices() {
+    this.invoicesLoading.set(true);
+    this.api.listInvoices(this.invoiceSearchTerm).subscribe({
+      next: (res) => {
+        this.invoices.set(res.results || []);
+        this.invoicesLoading.set(false);
+      },
+      error: () => {
+        this.invoices.set([]);
+        this.invoicesLoading.set(false);
+      },
+    });
+  }
+
+  // ✅ Search invoices
+  searchInvoices() {
+    this.loadInvoices();
+  }
+
+  // ✅ Edit invoice
+  editInvoice(id: number) {
+    this.router.navigate(['/invoice'], { queryParams: { edit: id } });
+  }
+
+  // ✅ Delete invoice
+  deleteInvoice(id: number, invoiceNumber: string) {
+    if (!confirm(`Delete invoice ${invoiceNumber}? This cannot be undone.`)) return;
+    this.api.deleteInvoice(id).subscribe({
+      next: () => {
+        this.invoices.update(list => list.filter(inv => inv.id !== id));
+      },
+      error: () => alert('Failed to delete invoice'),
     });
   }
 
@@ -83,17 +125,29 @@ export class DashboardComponent implements OnInit {
       });
   }
 
-  // ✅ Navigate to Quotation generator
   openQuotation() {
     this.router.navigate(['/quotation']);
   }
 
-  // ✅ Navigate to Invoice generator (NEW)
   openInvoice() {
     this.router.navigate(['/invoice']);
   }
 
   logout() {
     this.auth.logout();
+  }
+
+  // ✅ Format currency
+  formatAmount(amount: number, currency: string = '₹'): string {
+    return currency + parseFloat(amount?.toString() || '0')
+      .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ✅ Invoice status
+  getInvoiceStatus(inv: Invoice): string {
+    const balance = (inv.total || 0) - (inv.amount_paid || 0);
+    if (balance <= 0) return 'PAID';
+    if (inv.due_date && new Date(inv.due_date) < new Date()) return 'OVERDUE';
+    return 'PENDING';
   }
 }

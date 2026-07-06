@@ -52,7 +52,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .a4 { background: #fff; width: 210mm; max-width: 100%; min-height: 297mm; max-height: 297mm; margin: 0 auto; box-shadow: 0 4px 28px rgba(0,0,0,0.13); overflow: hidden; border-radius: 4px; }
 
 /* ==============================
-   CLASSIC (do not touch, this works)
+   CLASSIC
    ============================== */
 .cl { padding: 24px 34px; font-family: 'Inter', Helvetica, Arial, sans-serif; color: #1a1a2e; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; flex: 1; min-height: 287mm; max-height: 287mm; overflow: hidden; padding-bottom: 0 !important; }
 .cl-hdr { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: flex-start; padding-bottom: 12px; flex-shrink: 0; }
@@ -87,7 +87,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .cl-items-table td { padding: 6px 5px; font-size: 10px; border-bottom: 1px solid #e2e8f0; text-align: center; word-wrap: break-word; }
 .cl-uom { display: inline-block; padding: 1px 4px; border: 1px solid #cbd5e1; border-radius: 3px; font-size: 8px; font-weight: 600; color: #475569; background: #f8fafc; }
 .cl-bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 12px !important; margin-bottom: 0 !important; padding-top: 10px !important; align-items: start; }
-.cl-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 350px; }
+.cl-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 20px; } /* ✅ CHANGED FROM 350px */
 .cl-bottom-right { display: flex; flex-direction: column; align-self: start; }
 .cl-amount-words { font-size: 10px; color: #1e1b4b; font-style: italic; font-weight: 500; margin-top: 2px; word-wrap: break-word; }
 .cl-bank { margin-top: 8px; font-size: 10px; }
@@ -100,16 +100,24 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .cl-notes-section { padding: 5px 10px; background: #fffbeb; border-top: 1px dashed #f59e0b; font-size: 9px; color: #475569; line-height: 1.3; }
 .cl-notes-title { font-weight: 700; color: #b45309; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
 .cl-notes-text { font-style: italic; }
-.cl-signatures { margin-top: auto !important; padding-top: 20px !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; flex-shrink: 0 !important; border-top: none !important; padding-bottom: 0 !important; }
-.cl-sig-block { text-align: left; }
+
+/* ✅ CLASSIC SIGNATURES */
+.cl-signatures {
+  margin-top: auto !important;
+  padding-top: 16px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px !important;
+  flex-shrink: 0 !important;
+  border-top: none !important;
+  padding-bottom: 0 !important;
+  align-items: flex-end !important;
+}
+.cl-sig-block { text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
 .cl-sig-block.right { text-align: right; }
-.cl-sig-line { width: 150px; height: 1px; background: #1e1b4b; margin: 16px 0 4px; }
-.cl-sig-block.right .cl-sig-line { margin-left: auto; }
-.cl-sig-name { font-size: 11px; font-weight: 700; color: #1e1b4b; margin-bottom: 4px; font-style: italic; }
-.cl-sig-label { font-size: 9px; font-weight: 700; color: #475569; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* ==============================
-   CORPORATE — FIXED
+   CORPORATE
    ============================== */
 .co { font-family: 'Inter', Helvetica, Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; flex: 1; min-height: 287mm; max-height: 287mm; overflow: hidden; }
 .co-top { background: #0f172a; color: #fff; padding: 18px 30px; display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; }
@@ -137,10 +145,8 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .co table { width: 100%; border-collapse: collapse; margin-bottom: 0; table-layout: fixed; flex-shrink: 0; }
 .co th { background: #0f172a; color: #fff; padding: 6px 5px; text-align: center; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; word-wrap: break-word; }
 .co td { padding: 6px 5px; border-bottom: 1px solid #f1f5f9; font-size: 10px; text-align: center; word-wrap: break-word; }
-
-/* ✅ FIX: Grid stays near table. Left column pushed down. */
 .co-bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 12px !important; margin-bottom: 0 !important; padding-top: 10px !important; align-items: start; }
-.co-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 350px; } /* Pushes Amount/Bank down */
+.co-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 20px; } /* ✅ CHANGED FROM 350px */
 .co-amount-words { font-size: 10px; color: #1e1b4b; font-style: italic; padding: 6px 10px; background: #f8fafc; border-radius: 6px; }
 .co-bank { margin-top: 8px; font-size: 10px; padding: 8px 10px; background: #0f172a; color: #fff; border-radius: 6px; }
 .co-bank strong { color: #16a34a; display: block; margin-bottom: 2px; }
@@ -150,16 +156,24 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .co-notes-section { padding: 5px 10px; background: #f0fdf4; border-top: 1px solid #16a34a; font-size: 9px; color: #fff; line-height: 1.3; }
 .co-notes-title { font-weight: 700; color: #c9a84c; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
 .co-notes-text { font-style: italic; }
-.co-sigs { margin-top: auto !important; padding-top: 20px !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; flex-shrink: 0 !important; border-top: none !important; padding-bottom: 0 !important; }
-.co-sig-block { text-align: left; }
+
+/* ✅ CORPORATE SIGNATURES */
+.co-sigs {
+  margin-top: auto !important;
+  padding-top: 16px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px !important;
+  flex-shrink: 0 !important;
+  border-top: none !important;
+  padding-bottom: 0 !important;
+  align-items: flex-end !important;
+}
+.co-sig-block { text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
 .co-sig-block.right { text-align: right; }
-.co-sig-line { width: 150px; height: 1px; background: #0f172a; margin: 16px 0 4px; }
-.co-sig-block.right .co-sig-line { margin-left: auto; }
-.co-sig-name { font-size: 11px; font-weight: 700; color: #0f172a; margin-bottom: 4px; font-style: italic; }
-.co-sig-label { font-size: 9px; font-weight: 700; color: #475569; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* ==============================
-   COMPACT — FIXED
+   COMPACT
    ============================== */
 .cm { padding: 20px 24px; font-family: 'Inter', Helvetica, Arial, sans-serif; color: #1e1b4b; font-size: 11px; line-height: 1.5; flex: 1; display: flex; flex-direction: column; min-height: 287mm; max-height: 287mm; overflow: hidden; padding-bottom: 0 !important; }
 .cm-hdr { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 10px; border-bottom: 2px solid #16a34a; margin-bottom: 10px; gap: 14px; flex-shrink: 0; }
@@ -192,10 +206,8 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .cm table { width: 100%; border-collapse: collapse; margin-bottom: 0; table-layout: fixed; flex-shrink: 0; }
 .cm th { background: #16a34a; color: #fff; padding: 6px 5px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; word-wrap: break-word; }
 .cm td { padding: 6px 5px; border-bottom: 1px solid #f1f5f9; font-size: 10px; text-align: center; word-wrap: break-word; }
-
-/* ✅ FIX: Grid stays near table. Left column pushed down. */
 .cm-bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 12px !important; margin-bottom: 0 !important; padding-top: 10px !important; align-items: start; }
-.cm-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 350px; } /* Pushes Amount/Bank down */
+.cm-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 20px; } /* ✅ CHANGED FROM 350px */
 .cm-words { font-size: 10px; color: #1e1b4b; font-style: italic; padding: 6px 10px; background: #f8fafc; border-left: 3px solid #16a34a; border-radius: 4px; }
 .cm-bank { margin-top: 8px; font-size: 10px; color: #475569; padding: 8px 10px; background: #f0fdf4; border-radius: 6px; }
 .cm-totals { border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
@@ -204,16 +216,24 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .cm-notes-section { padding: 5px 10px; background: #f0fdf4; border-left: 3px solid #16a34a; font-size: 9px; color: #1e1b4b; line-height: 1.3; border-radius: 4px; }
 .cm-notes-title { font-weight: 700; color: #16a34a; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
 .cm-notes-text { font-style: italic; }
-.cm-sigs { margin-top: auto !important; padding-top: 20px !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; flex-shrink: 0 !important; border-top: none !important; padding-bottom: 0 !important; }
-.cm-sig-block { text-align: left; }
+
+/* ✅ COMPACT SIGNATURES */
+.cm-sigs {
+  margin-top: auto !important;
+  padding-top: 16px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px !important;
+  flex-shrink: 0 !important;
+  border-top: none !important;
+  padding-bottom: 0 !important;
+  align-items: flex-end !important;
+}
+.cm-sig-block { text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
 .cm-sig-block.right { text-align: right; }
-.cm-sig-line { width: 150px; height: 1px; background: #1e1b4b; margin: 16px 0 4px; }
-.cm-sig-block.right .cm-sig-line { margin-left: auto; }
-.cm-sig-name { font-size: 11px; font-weight: 700; color: #1e1b4b; margin-bottom: 4px; font-style: italic; }
-.cm-sig-label { font-size: 9px; font-weight: 700; color: #475569; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* ==============================
-   ELEGANT — FIXED
+   ELEGANT
    ============================== */
 .el { font-family: 'Inter', Helvetica, Arial, sans-serif; color: #1e1b4b; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; flex: 1; min-height: 287mm; max-height: 287mm; overflow: hidden; padding-bottom: 0 !important; }
 .el-top { background: #1a1a2e; padding: 16px 34px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; flex-shrink: 0; }
@@ -238,10 +258,8 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .el table { width: 100%; border-collapse: collapse; margin-bottom: 0; table-layout: fixed; flex-shrink: 0; }
 .el th { background: #f8f6f0; color: #1a1a2e; padding: 6px 5px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; border-bottom: 2px solid #c9a84c; word-wrap: break-word; }
 .el td { padding: 6px 5px; border-bottom: 1px solid #f1f5f9; font-size: 10px; text-align: center; word-wrap: break-word; }
-
-/* ✅ FIX: Grid stays near table. Left column pushed down. */
 .el-bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 12px !important; margin-bottom: 0 !important; padding-top: 10px !important; align-items: start; }
-.el-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 350px; } /* Pushes Amount/Bank down */
+.el-bottom-left { display: flex; flex-direction: column; gap: 0; margin-top: 20px; } /* ✅ CHANGED FROM 350px */
 .el-words { font-size: 10px; color: #1e1b4b; font-style: italic; padding: 6px 10px; background: #f8f6f0; border-left: 3px solid #c9a84c; border-radius: 4px; }
 .el-bank { margin-top: 8px; font-size: 10px; color: #475569; padding: 8px 10px; background: #f8f6f0; border-radius: 6px; }
 .el-totals { border: 1px solid #c9a84c; border-radius: 6px; overflow: hidden; }
@@ -250,13 +268,162 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .el-notes-section { padding: 5px 10px; background: #faf6e8; border: 1px solid #c9a84c; border-top: none; border-radius: 0 0 6px 6px; font-size: 9px; color: #475569; line-height: 1.3; }
 .el-notes-title { font-weight: 700; color: #8b6914; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
 .el-notes-text { font-style: italic; }
-.el-sigs { margin-top: auto !important; padding-top: 20px !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; flex-shrink: 0 !important; border-top: none !important; padding-bottom: 0 !important; }
-.el-sig-block { text-align: left; }
+
+/* ✅ ELEGANT SIGNATURES */
+.el-sigs {
+  margin-top: auto !important;
+  padding-top: 16px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px !important;
+  flex-shrink: 0 !important;
+  border-top: none !important;
+  padding-bottom: 0 !important;
+  align-items: flex-end !important;
+}
+.el-sig-block { text-align: left; display: flex; flex-direction: column; justify-content: flex-end; }
 .el-sig-block.right { text-align: right; }
-.el-sig-line { width: 150px; height: 1px; background: #c9a84c; margin: 16px 0 4px; }
+
+/* ==============================
+   ✅ FIX 1 — STRAIGHTEN ALL SIGNATURE LINES
+   ============================== */
+.cl-sig-line, .co-sig-line, .cm-sig-line, .el-sig-line {
+  width: 200px;
+  height: 1px;
+  margin: 6px 0 4px;
+  flex-shrink: 0;
+  align-self: stretch;
+  border: none;
+  border-top: 1.5px solid currentColor;
+  background: none;
+}
+
+.cl-sig-line { border-color: #1e1b4b; }
+.co-sig-line { border-color: #0f172a; }
+.cm-sig-line { border-color: #1e1b4b; }
+.el-sig-line { border-color: #c9a84c; }
+
+.cl-sig-block.right .cl-sig-line,
+.co-sig-block.right .co-sig-line,
+.cm-sig-block.right .cm-sig-line,
 .el-sig-block.right .el-sig-line { margin-left: auto; }
-.el-sig-name { font-size: 11px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; font-style: italic; }
-.el-sig-label { font-size: 9px; font-weight: 700; color: #475569; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.cl-sig-name, .co-sig-name, .cm-sig-name, .el-sig-name { 
+  font-size: 11px; 
+  font-weight: 700; 
+  margin-bottom: 2px; 
+  font-style: italic; 
+}
+
+.cl-sig-name { color: #1e1b4b; }
+.co-sig-name { color: #0f172a; }
+.cm-sig-name { color: #1e1b4b; }
+.el-sig-name { color: #1a1a2e; }
+
+.cl-sig-label, .co-sig-label, .cm-sig-label, .el-sig-label { 
+  font-size: 9px; 
+  font-weight: 700; 
+  color: #475569; 
+  letter-spacing: 0.08em; 
+  text-transform: uppercase; 
+}
+
+/* ==============================
+   ✅ FIX 2 — DIGITAL SIG BOX FULL WIDTH
+   ============================== */
+.digital-sig-block {
+  border: 1px solid #16a34a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #f0fdf4;
+  font-size: 8px;
+  color: #166534;
+  margin-bottom: 4px;
+  text-align: left;
+  word-break: break-all;
+  width: 5cm;           /* ✅ fixed 5cm width */
+  max-width: 100%;
+  box-sizing: border-box;
+  display: inline-block; /* ✅ shrinks to content */
+  margin-left: auto;     /* ✅ pushes to right */
+}
+
+
+.digital-sig-signed-by {
+  font-size: 7px;
+  color: #166534;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.digital-sig-name {
+  font-size: 8px;
+  font-weight: 700;
+  color: #1e40af;
+  line-height: 1.3;
+}
+.digital-sig-date {
+  font-size: 7px;
+  color: #374151;
+  text-decoration: underline;
+  line-height: 1.3;
+}
+
+.digital-sig-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.digital-sig-icon { font-size: 10px; }
+.digital-sig-title {
+  font-weight: 700;
+  font-size: 9px;
+  color: #15803d;
+}
+.digital-sig-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.digital-sig-label {
+  font-weight: 600;
+  min-width: 25px;
+  color: #374151;
+  flex-shrink: 0;
+}
+.digital-sig-value { color: #1e40af; }
+.mono { font-family: monospace; }
+
+/* ==============================
+   SIGNATURE IMAGE
+   ============================== */
+.cl-sig-image-wrap {
+  position: relative;
+  height: 50px;
+  display: flex;
+  align-items: flex-end;
+}
+.sig-img {
+  position: absolute;
+  bottom: 4px;
+  right: 0;
+  height: 44px;
+  max-width: 160px;
+  object-fit: contain;
+}
+.sig-img-inline {
+  display: block;
+  height: 44px;
+  max-width: 160px;
+  object-fit: contain;
+  margin-bottom: 4px;
+  margin-left: auto;
+}
+
+/* UPLOAD PREVIEW */
+.sig-preview { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sig-preview img { height: 50px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; padding: 4px; }
+.sig-preview button { background: #fee2e2; color: #dc2626; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
 
 /* PRINT */
 @media print {
@@ -268,6 +435,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
   .a4 { box-shadow: none !important; border-radius: 0 !important; width: 210mm !important; min-height: 297mm !important; max-height: 297mm !important; margin: 0 auto !important; padding: 0 !important; overflow: hidden !important; page-break-inside: avoid !important; }
   .cl, .co, .cm, .el { page-break-inside: avoid !important; min-height: 287mm !important; max-height: 287mm !important; overflow: hidden !important; }
   table { page-break-inside: avoid !important; }
+  .digital-sig-block { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 
 /* RESPONSIVE */
@@ -301,14 +469,157 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 .upload-label { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: #475569; font-weight: 500; pointer-events: none; }
 .upload-icon { font-size: 24px; }
 .file-info { color: #16a34a; font-weight: 600; }
-.upload-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
-.upload-hint { font-size: 11px; color: #94a3b8; margin: 0; text-align: center; }
 .remove-file-btn { background: #fee2e2; color: #b91c1c; border: none; padding: 4px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600; }
 .remove-file-btn:hover { background: #fecaca; }
 .ai-assistant-btn { width: 100%; padding: 14px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(99,102,241,0.3); }
 .ai-assistant-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(99,102,241,0.5); }
 .ai-assistant-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ai-hint { font-size: 11px; color: #64748b; margin: 8px 0 0 0; text-align: center; font-style: italic; }
-@media (max-width: 768px) {
-  .action-buttons-row, .ai-helper-row { grid-template-columns: 1fr; }
+@media (max-width: 768px) { .action-buttons-row, .ai-helper-row { grid-template-columns: 1fr; } }
+
+/* OCR */
+.ocr-card { border: 1px dashed #10b981; }
+.ocr-btn { background: #10b981; }
+.ocr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ocr-warnings { background: #fff7ed; border: 1px solid #fb923c; border-radius: 10px; padding: 14px 16px; margin: 16px 0; color: #7c2d12; }
+.ocr-warnings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ocr-warnings ul { margin: 0 0 8px 18px; padding: 0; }
+.ocr-warnings li { margin: 2px 0; font-size: 0.9rem; }
+.ocr-warnings-note { font-size: 0.82rem; color: #9a3412; margin: 0; }
+.ocr-dismiss { background: none; border: none; font-size: 1rem; cursor: pointer; color: #7c2d12; }
+
+
+.digital-sig-signed-by {
+  font-size: 8px;
+  color: #166534;
+  font-weight: 600;
+}
+.digital-sig-name {
+  font-size: 9px;
+  font-weight: 700;
+  color: #1e40af;
+}
+.digital-sig-date {
+  font-size: 8px;
+  color: #374151;
+  text-decoration: underline;
+}
+
+
+/* ✅ Digital Signature Toggle Card */
+.sig-toggle-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1.5px solid #16a34a;
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-bottom: 12px;
+}
+.sig-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sig-toggle-icon { font-size: 22px; }
+.sig-toggle-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e1b4b;
+}
+.sig-toggle-desc {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Toggle switch */
+.sig-toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.sig-toggle-switch input { opacity: 0; width: 0; height: 0; }
+.sig-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #cbd5e1;
+  border-radius: 26px;
+  transition: 0.3s;
+}
+.sig-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.sig-toggle-switch input:checked + .sig-toggle-slider { background: #16a34a; }
+.sig-toggle-switch input:checked + .sig-toggle-slider:before { transform: translateX(20px); }
+
+
+.sig-name-card {
+  background: #fff;
+  border: 1px solid #16a34a;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 14px 20px;
+  margin-bottom: 12px;
+  margin-top: -12px;
+}
+.sig-name-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e1b4b;
+  display: block;
+  margin-bottom: 8px;
+}
+.sig-name-input-wrap {
+  position: relative;
+}
+.sig-name-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.sig-name-input:focus {
+  outline: none;
+  border-color: #16a34a;
+}
+.sig-name-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 100;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.sig-name-option {
+  padding: 9px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #1e1b4b;
+  border-bottom: 1px solid #f1f5f9;
+}
+.sig-name-option:hover {
+  background: #f0fdf4;
+  color: #16a34a;
+  font-weight: 600;
 }

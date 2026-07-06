@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class GeminiService {
-  private readonly API_KEY = environment.geminiApiKey;;
+  private readonly API_KEY = ''
 
   constructor() {}
 

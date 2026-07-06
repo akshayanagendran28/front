@@ -33,24 +33,25 @@ export class InvoiceComponent implements OnInit {
     { id: 'elegant', name: 'Elegant', desc: 'Luxury gold' }
   ];
 
-  // ✅ FULL MANUAL FORM (original fields)
+  // ✅ FULL MANUAL FORM (original fields + signature_image)
   form = {
     company_name: 'HEMM Enterprises',
     company_tagline: '',
     company_address: '11/8, Swarnambikai street, EKKATTUTHANGAL, GUINDY, Chennai – 600032, Tamil Nadu, India',
-    company_email: 'sales@hemm enterprises.com',
+    company_email: 'sales@hemmenterprises.com',
     phone: '+91 9994041306',
     company_gst: '33ARG PV5209F1ZT',
     company_logo: '',
-    client_name: 'Ather Energy Limited',
+    signature_image: '',
+    client_name: '',
     client_email: '',
     client_phone: '',
-    client_address: 'New Municipal No.1(Old municipal No.8/9), Ground Floor & First Floor, 1st Cross RD, No.NS Palya, Industrial Area, Begur Hobli, Bengaluru, Karnataka - 560076, India.',
-    client_gst: '29AAMCA0812H1ZS',
-    ship_to_name: 'Ather Energy Limited',
-    ship_to_address: 'Ather Energy Proto Lab, 7th Cross Rd, Stage 2, Industrial Area, BTM Layout 2nd Stage, BTM Layout, Bengaluru, Karnataka 560076',
-    ship_to_gst: '29AAMCA0812H1ZS',
-    po_number: '6200009107',
+    client_address: '',
+    client_gst: '',
+    ship_to_name: '',
+    ship_to_address: '',
+    ship_to_gst: '',
+    po_number: '',
     po_date: '',
     invoice_number: '',
     invoice_date: new Date().toISOString().slice(0, 10),
@@ -70,7 +71,7 @@ export class InvoiceComponent implements OnInit {
   };
 
   items: LocalInvoiceItem[] = [
-    { description: 'ADC HOLDER', hsn_code: '-', quantity: 1, uom: 'EA', unit_price: 7000, amount: 7000 }
+    { description: '', hsn_code: '', quantity: 1, uom: 'EA', unit_price: 0, amount: 0 }
   ];
 
   saving = false;
@@ -86,6 +87,23 @@ export class InvoiceComponent implements OnInit {
   aiLoading = false;
   aiProgressMessage: string = '';
 
+  // ✅ LOCAL OCR (PaddleOCR) STATE
+  ocrLoading = false;
+  ocrProgressMessage = '';
+  ocrWarnings: string[] = [];
+  ocrConfidence: Record<string, number> = {};
+
+  // ✅ NEW: Digital Signature State
+  invoiceSignature = '';
+  invoiceHash = '';
+  invoiceSignedAt = '';
+  useDigitalSignature = false;
+
+  // ✅ NEW: Authorised Signatory Dropdown State
+  authorisedName = '';
+  savedSignatories: string[] = [];
+  showNameDropdown = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -94,6 +112,8 @@ export class InvoiceComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadSignatories();
+    
     this.route.queryParams.subscribe(params => {
       if (params['edit']) {
         this.loadInvoiceForEdit(+params['edit']);
@@ -118,6 +138,15 @@ export class InvoiceComponent implements OnInit {
     item.amount = parseFloat((item.quantity * item.unit_price).toFixed(2));
   }
 
+  // ✅ NEW: Load saved signatories
+  loadSignatories() {
+    this.apiService.getSignatories().subscribe({
+      next: (names) => { this.savedSignatories = names; },
+      error: () => {}
+    });
+  }
+
+  // ✅ UPDATED: generate() — now respects the digital signature toggle
   generate() {
     this.errorMessage = '';
     this.saveSuccess = false;
@@ -132,9 +161,51 @@ export class InvoiceComponent implements OnInit {
     }
 
     this.items.forEach((_, i) => this.updateItemAmount(i));
-    this.showForm = false;
-    this.showPreview = true;
-    this.saveToBackend();
+
+    // ✅ Skip signing if user doesn't want it
+    if (!this.useDigitalSignature) {
+      this.invoiceSignature = '';
+      this.invoiceHash      = '';
+      this.invoiceSignedAt  = '';
+      this.showForm    = false;
+      this.showPreview = true;
+      this.saveToBackend();
+      return;
+    }
+
+    const criticalData = {
+      invoice_number: this.invoiceNumber,
+      invoice_date:   this.form.invoice_date,
+      client_name:    this.form.client_name,
+      total:          this.total,
+      items:          this.items,
+      company_gst:    this.form.company_gst,
+      client_gst:     this.form.client_gst,
+    };
+
+    this.apiService.signInvoice(criticalData).subscribe({
+      next: (res) => {
+        this.invoiceSignature = res.signature;
+        this.invoiceHash      = res.hash;
+        this.invoiceSignedAt  = new Date().toLocaleString('en-IN', {
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          timeZoneName: 'short'
+        });
+        // authorisedName already set by user
+        this.showForm    = false;
+        this.showPreview = true;
+        this.saveToBackend();
+      },
+      error: () => {
+        this.invoiceSignature = '';
+        this.invoiceHash      = '';
+        this.invoiceSignedAt  = '';
+        this.showForm    = false;
+        this.showPreview = true;
+        this.saveToBackend();
+      }
+    });
   }
 
   saveToBackend() {
@@ -178,6 +249,7 @@ export class InvoiceComponent implements OnInit {
       company_phone: this.form.phone,
       company_gst: this.form.company_gst,
       company_logo: this.form.company_logo,
+      authorised_name: this.authorisedName,
       items: this.items.map(item => ({
         description: item.description,
         hsn_code: item.hsn_code,
@@ -256,6 +328,7 @@ export class InvoiceComponent implements OnInit {
         this.form.ifsc_code = inv.ifsc_code || '';
         this.form.notes = inv.notes || '';
         this.form.terms = inv.terms || '';
+        this.authorisedName = inv.authorised_name || '';
         this.items = (inv.items || []).map((i: InvoiceItem) => ({
           description: i.description,
           hsn_code: i.hsn_code || '-',
@@ -285,6 +358,7 @@ export class InvoiceComponent implements OnInit {
     this.editingExistingInvoiceNumber = null;
     this.currentInvoiceId = null;
     this.form.invoice_number = '';
+    this.authorisedName = '';
     this.errorMessage = '';
     this.saveSuccess = false;
   }
@@ -348,6 +422,25 @@ export class InvoiceComponent implements OnInit {
       reader.onload = (e: any) => { this.form.company_logo = e.target.result; };
       reader.readAsDataURL(file);
     }
+  }
+
+  onSignatureUpload(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => { this.form.signature_image = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  // ✅ NEW: Helper methods for signatory dropdown
+  selectSignatory(name: string) {
+    this.authorisedName   = name;
+    this.showNameDropdown = false;
+  }
+
+  hideDropdown() {
+    setTimeout(() => { this.showNameDropdown = false; }, 150);
   }
 
   // ============== AI ASSISTANT (OPTIONAL HELPER) ==============
@@ -432,11 +525,6 @@ export class InvoiceComponent implements OnInit {
     }
   }
 
-  /**
-   * Apply AI response to form — client/shipping/PO/items only.
-   * Company details (name, address, email, phone, GST) are intentionally
-   * skipped so the user's own company info is never overwritten by AI.
-   */
   private applyAIResponse(data: any) {
     console.log('📝 Applying AI response:', data);
 
@@ -445,9 +533,6 @@ export class InvoiceComponent implements OnInit {
         (this.form as any)[field] = value;
       }
     };
-
-    // ✅ company_name, company_address, company_email, phone, company_gst
-    //    are intentionally NOT touched here — user manages those manually.
 
     setIfPresent('client_name', data.client_name);
     setIfPresent('client_address', data.client_address);
@@ -493,5 +578,54 @@ export class InvoiceComponent implements OnInit {
 
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // ============== LOCAL OCR (PaddleOCR) — OFFLINE, SERVER-SIDE ==============
+
+  extractWithLocalOcr(): void {
+    if (this.ocrLoading) return;
+
+    if (!this.uploadedFile) {
+      alert('📎 Please upload an invoice image or PDF first.');
+      return;
+    }
+
+    this.ocrLoading = true;
+    this.ocrWarnings = [];
+    this.ocrConfidence = {};
+    this.ocrProgressMessage = '🔍 Reading document with EasyOCR...';
+
+    this.apiService.extractInvoiceOcr(this.uploadedFile).subscribe({
+      next: (res) => {
+        this.ocrLoading = false;
+
+        if (!res || !res.success || !res.data) {
+          this.ocrProgressMessage = '';
+          alert('❌ OCR could not extract data. Please fill the form manually.');
+          return;
+        }
+
+        this.applyAIResponse(res.data);
+        this.ocrConfidence = res.confidence || {};
+        this.ocrWarnings = res.warnings || [];
+
+        this.ocrProgressMessage = this.ocrWarnings.length
+          ? '⚠️ Extracted with warnings — please review highlighted fields.'
+          : '✅ Extracted successfully — please review and click Generate Invoice.';
+
+        setTimeout(() => { this.ocrProgressMessage = ''; }, 4000);
+      },
+      error: (err) => {
+        this.ocrLoading = false;
+        this.ocrProgressMessage = '';
+        const msg = err?.error?.detail
+          || 'OCR processing failed. Please enter the invoice manually.';
+        alert('❌ ' + msg);
+      }
+    });
+  }
+
+  dismissOcrWarnings(): void {
+    this.ocrWarnings = [];
   }
 }
